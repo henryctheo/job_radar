@@ -1,0 +1,25 @@
+{
+  "jobs": [
+    {
+      "id": 1001,
+      "title": "QA Automation Engineer",
+      "absolute_url": "https://example.com/jobs/1001",
+      "updated_at": "2026-12-01T10:00:00-05:00",
+      "location": { "name": "Remote - US" }
+    },
+    {
+      "id": 1002,
+      "title": "Test Engineer",
+      "absolute_url": "https://example.com/jobs/1002",
+      "updated_at": "2026-12-02T09:30:00-05:00",
+      "location": { "name": "Remote/Hybrid if local to Maryland" }
+    },
+    {
+      "id": 1003,
+      "title": "Software Engineer in Test",
+      "absolute_url": "https://example.com/jobs/1003",
+      "updated_at": "2026-12-03T14:15:00-05:00",
+      "location": { "name": "Grand Rapids, MI" }
+    }
+  ]
+}

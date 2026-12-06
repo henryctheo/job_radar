@@ -1,0 +1,21 @@
+{
+  "name": "job-radar",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "scrape": "tsx src/pipeline/run.ts",
+    "test": "playwright test",
+    "test:unit": "playwright test --project=unit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
