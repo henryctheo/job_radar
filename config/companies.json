@@ -1,3 +1,5 @@
 [
-  { "name": "Example Company", "source": "greenhouse", "boardToken": "REPLACE_WITH_BOARD_TOKEN" }
+  { "name": "Kobold Metals", "source": "greenhouse", "boardToken": "koboldmetals" },
+  { "name": "Wikimedia Foundation", "source": "greenhouse", "boardToken": "wikimedia"},
+  { "name": "NPR", "source": "greenhouse", "boardToken": "nationalpublicradioinc"}
 ]

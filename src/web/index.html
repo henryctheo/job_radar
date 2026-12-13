@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>job-radar</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+    .controls { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    label { display: flex; flex-direction: column; font-size: 0.9rem; gap: 0.25rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd; }
+    #error { background: #fde8e8; color: #8a1c1c; padding: 0.75rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>job-radar</h1>
+
+  <div class="controls">
+    <label>Company
+      <select id="company"><option value="">All companies</option></select>
+    </label>
+    <label>Search
+      <input id="search" type="search" placeholder="Title contains...">
+    </label>
+  </div>
+
+  <p id="count" data-testid="result-count" aria-live="polite"></p>
+  <p id="error" role="alert" hidden></p>
+  <p id="empty" hidden>No jobs match your filters.</p>
+
+  <table>
+    <thead>
+      <tr><th>Company</th><th>Title</th><th>Location</th><th>Remote</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    const els = {
+      company: document.getElementById('company'),
+      search: document.getElementById('search'),
+      count: document.getElementById('count'),
+      error: document.getElementById('error'),
+      empty: document.getElementById('empty'),
+      rows: document.getElementById('rows'),
+    };
+
+    function showError(message) {
+      els.rows.replaceChildren();
+      els.count.textContent = '';
+      els.empty.hidden = true;
+      els.error.textContent = message;
+      els.error.hidden = false;
+    }
+
+    async function loadCompanies() {
+      const res = await fetch('/api/companies');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const { companies } = await res.json();
+      for (const name of companies) {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        els.company.append(option);
+      }
+    }
+
+    async function loadJobs() {
+      els.error.hidden = true;
+      const params = new URLSearchParams();
+      if (els.company.value) params.set('company', els.company.value);
+      const q = els.search.value.trim();
+      if (q) params.set('q', q);
+
+      try {
+        const res = await fetch('/api/jobs?' + params);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const { jobs } = await res.json();
+        render(jobs);
+      } catch (err) {
+        showError('Could not load jobs. Please try again.');
+      }
+    }
+
+    function render(jobs) {
+      els.rows.replaceChildren(...jobs.map(rowFor));
+      els.count.textContent = jobs.length === 1 ? '1 job' : jobs.length + ' jobs';
+      els.empty.hidden = jobs.length !== 0;
+    }
+
+    function rowFor(job) {
+      const tr = document.createElement('tr');
+      tr.setAttribute('data-testid', 'job-row');
+
+      // textContent (not innerHTML) so job data can never inject HTML into the page.
+      const company = document.createElement('td');
+      company.textContent = job.company;
+
+      const title = document.createElement('td');
+      if (/^https?:\/\//.test(job.url)) {
+        const a = document.createElement('a');
+        a.href = job.url;
+        a.textContent = job.title;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        title.append(a);
+      } else {
+        title.textContent = job.title;
+      }
+
+      const location = document.createElement('td');
+      location.textContent = job.location ?? '';
+      const remote = document.createElement('td');
+      remote.textContent = job.remote;
+
+      tr.append(company, title, location, remote);
+      return tr;
+    }
+
+    els.company.addEventListener('change', loadJobs);
+    els.search.addEventListener('input', loadJobs);
+
+    loadCompanies().catch(() => showError('Could not load companies.'));
+    loadJobs();
+  </script>
+</body>
+</html>
