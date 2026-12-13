@@ -1,5 +1,5 @@
 ![CI](https://github.com/henryctheo/job_radar/actions/workflows/ci.yml/badge.svg)
-# job-radar
+# job_radar
 
 Pulls remote QA and test-automation postings from company job boards into a SQLite database, with a Playwright test suite.
 
