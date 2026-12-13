@@ -1,0 +1,50 @@
+name: Scrape job boards
+
+on:
+  schedule:
+    - cron: '0 12 * * 1-5'   # weekdays at 12:00 UTC (7 or 8 a.m. Eastern)
+  workflow_dispatch:         # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      # Runners start empty every time. Restoring the most recent database lets
+      # the run report which jobs are new or closed since last time. Best effort:
+      # GitHub deletes caches that go unused for 7 days.
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: job-radar-db-${{ github.run_id }}
+          restore-keys: job-radar-db-
+
+      # Exits with an error if any company fails, so a changed API format
+      # or a bad board token shows up as a failed run.
+      - run: npm run scrape
+
+      # Do not upload this once the database holds personal data
+      # (for example the applications table).
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: job-radar-db
+          path: data/job-radar.db
+          retention-days: 7
+          if-no-files-found: ignore
